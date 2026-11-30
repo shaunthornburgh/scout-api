@@ -1,7 +1,9 @@
+import uuid
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
-from sqlalchemy import String, Text, DateTime, Boolean, Integer, ForeignKey, UniqueConstraint, Index
+from sqlalchemy import String, Text, DateTime, Boolean, Integer, ForeignKey, UniqueConstraint, Index, Uuid
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -59,7 +61,27 @@ class SeenListing(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     source: Mapped[Optional[Source]] = relationship(back_populates="listings")
+    candidate: Mapped["Candidate | None"] = relationship(back_populates="listing")
 
     __table_args__ = (
         Index("ix_seen_url_status", "url", "status"),
     )
+
+
+class Candidate(Base):
+    __tablename__ = "candidates"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    seen_listing_id: Mapped[int] = mapped_column(ForeignKey("seen_listings.id"), unique=True)
+    property_type: Mapped[str | None] = mapped_column(String(50), index=True)
+    status: Mapped[str] = mapped_column(String(50), default="new", server_default="new", index=True)
+    scout_name: Mapped[str | None] = mapped_column(String(100))
+    notes: Mapped[str | None] = mapped_column(Text)
+    analysis: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    analysis_summary: Mapped[str | None] = mapped_column(Text)
+    analyst_name: Mapped[str | None] = mapped_column(String(100))
+    analysed_at: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    listing: Mapped[SeenListing] = relationship(back_populates="candidate")

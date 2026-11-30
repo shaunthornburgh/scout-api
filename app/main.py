@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import outcodes, sources, seen
+from app.routers import candidates, outcodes, sources, seen
 
 app = FastAPI(title="Scout API", version="0.1.0")
 
@@ -16,6 +16,7 @@ app.add_middleware(
 app.include_router(outcodes.router)
 app.include_router(sources.router)
 app.include_router(seen.router)
+app.include_router(candidates.router)
 
 
 @app.get("/health")

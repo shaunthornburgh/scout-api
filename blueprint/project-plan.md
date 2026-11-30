@@ -18,8 +18,12 @@ which outcodes are in scope.
 
 - **AI scout agents** - the primary API clients. They check URLs before
   reporting, upsert seen listings, and read the source and outcode lists.
+- **AI analyst agents** - pick up candidates, write an analysis, and set their status.
 - **The owner (single operator)** - reviews what the scouts found and maintains
   sources and outcodes.
+
+> TODO (confirm): the "marketplace" that approved candidates flow to is a
+> downstream consumer outside this API; it is not defined yet.
 
 Internal use only; no public users.
 
@@ -36,13 +40,23 @@ Already shipped:
 - Docker Compose local stack and container entrypoint (wait for DB, migrate, seed, serve)
 - Push-to-main deploy to AWS ECS Express Mode via GitHub Actions
 
+Next:
+
+- Candidates (deals): a scout promotes a seen listing to a candidate; analysts
+  list candidates by status and property type, write an analysis, and patch the
+  status, so work flows scouts -> analysts -> marketplace without manual handoff
+
 ## 4. Data - What are we storing?
 
-PostgreSQL, three tables:
+PostgreSQL tables:
 
 - **outcodes** - UK postcode outcode, region, minimum price per sq ft (`min_psf`), priority flag, notes, active
 - **sources** - name, type (`portal | auction | receiver`), category, priority (1 is highest), URL or search string, region filter, notes, active
 - **seen_listings** - unique URL, listing id, address, postcode, source (FK plus denormalized name), first/last seen, status (`seen | sent | killed | ...`), last price (free text), notes, scout name
+- **candidates** (next) - UUID id, required link to one seen listing, property
+  type (free text, e.g. residential, commercial, land, mixed), status (free text,
+  default `new`), scout name, notes, analysis (JSON) plus analysis summary,
+  analyst name, analysed-at time
 
 No deletes are exposed; records are deactivated or re-statused instead.
 

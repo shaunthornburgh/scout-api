@@ -14,4 +14,5 @@ the project grows, and do not renumber completed features.
 - [x] 6. **Source seeding** - idempotent seed of portals, auctions, and receivers from CSV
 - [x] 7. **Local Docker stack** - Compose with Postgres, entrypoint that migrates and seeds
 - [x] 8. **AWS deploy** - push-to-main deploy to ECS Express Mode via GitHub Actions
-- [ ] 9. **Test suite** - pytest setup with tests for URL upsert/dedupe, API-key auth, and filters
+- [x] 9. **Candidates / deals API** - create candidate (UUID), list by status/type, write analysis, patch status so scouts → analysts → marketplace can flow automatically
+- [ ] 10. **Test suite** - pytest setup with tests for URL upsert/dedupe, API-key auth, filters, and the new candidates endpoints

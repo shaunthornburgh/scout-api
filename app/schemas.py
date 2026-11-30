@@ -1,7 +1,8 @@
+import uuid
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class OutcodeBase(BaseModel):
@@ -98,3 +99,47 @@ class SeenOut(SeenBase):
     last_seen: datetime
     created_at: datetime
     updated_at: datetime
+
+
+class CandidateBase(BaseModel):
+    seen_listing_id: int
+    property_type: str | None = Field(None, max_length=50)
+    status: str = Field("new", max_length=50)
+    scout_name: str | None = Field(None, max_length=100)
+    notes: str | None = None
+
+
+class CandidateCreate(CandidateBase):
+    pass
+
+
+class CandidateUpdate(BaseModel):
+    status: str | None = Field(None, max_length=50)
+    property_type: str | None = Field(None, max_length=50)
+    notes: str | None = None
+
+    @field_validator("status")
+    @classmethod
+    def status_not_null(cls, v: str | None) -> str:
+        # Omitting status is fine; an explicit null would violate the NOT NULL column.
+        if v is None:
+            raise ValueError("status cannot be null")
+        return v
+
+
+class AnalysisWrite(BaseModel):
+    analysis: dict[str, Any]
+    analysis_summary: str | None = None
+    analyst_name: str | None = Field(None, max_length=100)
+
+
+class CandidateOut(CandidateBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    analysis: dict[str, Any] | None
+    analysis_summary: str | None
+    analyst_name: str | None
+    analysed_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+    listing: SeenOut
