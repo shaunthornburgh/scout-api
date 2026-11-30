@@ -1,0 +1,83 @@
+# Project Plan
+
+> Seeded by `/adopt` from the existing codebase plus a short interview. Edit
+> freely; when it reads right, run `/overview`.
+
+## 1. Problem - What problem are we solving?
+
+Several AI scout agents (Grok) sweep UK property sources (portals, auctions,
+insolvency/receiver property lists) looking for deals. Without shared state they
+re-report the same listings, lose track of which listings were already sent or
+killed, and each carry their own copy of the source list and target outcodes.
+
+Scout API is the single shared memory for those scouts: which listings have been
+seen (deduplicated by URL), what happened to them, which sources to sweep, and
+which outcodes are in scope.
+
+## 2. Users - Who is this for?
+
+- **AI scout agents** - the primary API clients. They check URLs before
+  reporting, upsert seen listings, and read the source and outcode lists.
+- **The owner (single operator)** - reviews what the scouts found and maintains
+  sources and outcodes.
+
+Internal use only; no public users.
+
+## 3. Features - What does the MVP need?
+
+Already shipped:
+
+- Health check endpoint (`GET /health`)
+- API-key auth on every data route (`X-API-Key` header)
+- Outcodes: list (filter by active), create (409 on duplicate), get, patch
+- Sources: list (filter by active, type, category; ordered by priority, name), create, get, patch
+- Seen listings: check by URL, upsert by URL (bumps `last_seen`), list with filters and paging, patch
+- Idempotent seeding of sources from three CSVs (portals, auctions, receivers)
+- Docker Compose local stack and container entrypoint (wait for DB, migrate, seed, serve)
+- Push-to-main deploy to AWS ECS Express Mode via GitHub Actions
+
+## 4. Data - What are we storing?
+
+PostgreSQL, three tables:
+
+- **outcodes** - UK postcode outcode, region, minimum price per sq ft (`min_psf`), priority flag, notes, active
+- **sources** - name, type (`portal | auction | receiver`), category, priority (1 is highest), URL or search string, region filter, notes, active
+- **seen_listings** - unique URL, listing id, address, postcode, source (FK plus denormalized name), first/last seen, status (`seen | sent | killed | ...`), last price (free text), notes, scout name
+
+No deletes are exposed; records are deactivated or re-statused instead.
+
+## 5. Tech - What stack are we using?
+
+- Python 3.12, FastAPI 0.115, Uvicorn
+- SQLAlchemy 2.0 async (asyncpg) with typed `Mapped[]` models
+- Alembic migrations (run with a sync psycopg engine)
+- Pydantic 2 schemas, pydantic-settings for config from env / `.env`
+- PostgreSQL 16 (Docker locally, managed Postgres in AWS)
+- Docker image built from `python:3.12-slim`
+
+## 6. Monetize - How will this make money?
+
+Not applicable; internal tooling for the owner's own property deal sourcing.
+
+## 7. UI/UX - How should this look and feel?
+
+No UI. The interface is the JSON API and FastAPI's auto-generated docs at `/docs`.
+
+## 8. Deployment - Where and how will this ship?
+
+- **Host:** AWS ECS Express Mode, region `us-west-2`, image in ECR repo `scout-api`.
+- **Pipeline:** `.github/workflows/deploy.yml` builds and deploys on every push to
+  `main` (GitHub OIDC role). There are no PR checks.
+- **Start:** `entrypoint.sh` waits for Postgres, runs `alembic upgrade head`, seeds
+  sources (non-fatal), then `uvicorn app.main:app --host 0.0.0.0 --port 8000`.
+- **Env vars:** `DATABASE_URL`, `API_KEY`, `ENV`, `DB_HOST`, `DB_USER`, `DB_NAME`.
+- **Health check:** `GET /health`.
+
+> TODO (confirm): `AWS.md` still documents App Runner + RDS (eu-west-2) and is
+> stale. ECS Express is current; the database host for production is not in the repo.
+
+## 9. Usage model and constraints (optional)
+
+- Single operator plus their AI scout agents; internal, low volume.
+- Internet-facing API protected by one shared API key.
+- Explicit non-requirements: multi-tenancy, per-user accounts, a human-facing UI.

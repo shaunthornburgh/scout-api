@@ -1,0 +1,17 @@
+# Build Plan
+
+Ordered feature list. Shipped features are checked; the next unchecked item is
+what `/feature` picks up. Keep completed items checked, append new features as
+the project grows, and do not renumber completed features.
+
+## Your features
+
+- [x] 1. **Health check** - `GET /health` returns service status
+- [x] 2. **API-key auth** - `X-API-Key` header required on all data routes
+- [x] 3. **Outcodes API** - list, create, get, and patch target outcodes
+- [x] 4. **Sources API** - list (filtered, priority-ordered), create, get, and patch sources
+- [x] 5. **Seen listings API** - check by URL, upsert by URL, list with filters and paging, patch
+- [x] 6. **Source seeding** - idempotent seed of portals, auctions, and receivers from CSV
+- [x] 7. **Local Docker stack** - Compose with Postgres, entrypoint that migrates and seeds
+- [x] 8. **AWS deploy** - push-to-main deploy to ECS Express Mode via GitHub Actions
+- [ ] 9. **Test suite** - pytest setup with tests for URL upsert/dedupe, API-key auth, and filters
