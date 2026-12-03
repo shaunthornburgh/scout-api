@@ -65,8 +65,18 @@
 
 ## Testing
 
-No test runner is configured yet and there are no tests. Testing is opt-in; build
-plan item 9 adds it.
+pytest is configured (feature 10). The `Test` command in `AGENTS.md` runs the
+suite inside the Compose `api` container against a separate `scout_test`
+database, so the testing gate below applies to every logic-bearing step.
+
+- Layout: `tests/test_<area>.py`, one module per router; shared fixtures live in
+  `tests/conftest.py` (`client` = in-process `httpx.AsyncClient`, `auth` = valid key headers).
+- Tests go through HTTP and assert status codes and response bodies. Don't import
+  router internals.
+- conftest refuses any database whose name doesn't end in `_test`, and truncates
+  every table before each test. Never point it at real data.
+- New tables must be added to the `TRUNCATE` list in `tests/conftest.py`.
+- Dev-only packages go in `requirements-dev.txt`, not `requirements.txt`.
 
 **The opt-in switch is one signal: a `test` command in the Commands section of
 `AGENTS.md`.** Declare one and tests become a gate for logic-bearing steps; leave

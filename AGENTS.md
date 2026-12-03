@@ -94,10 +94,8 @@ Python 3.12 / FastAPI. Dependencies via pip from `requirements.txt`.
 - Seed sources: `python -m scripts.seed_sources`
 - Build image: `docker build -t scout-api .`
 - Lint: none configured
-
-Testing is opt-in. If this project does not already have a unit test runner, run
-`/tests` or `$tests` to add one and update this section with the real test
-commands.
+- Test: `docker compose run --rm -e PYTHONDONTWRITEBYTECODE=1 api sh -c "pip install -q -r requirements-dev.txt && pytest"`
+  (runs in the 3.12 container against a separate `scout_test` database; tests live in `tests/`)
 
 Browser testing is also opt-in. Run `/tests browser` or `$tests browser` to add
 or normalize a browser harness and document its exact command as `Browser
