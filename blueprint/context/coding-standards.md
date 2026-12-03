@@ -117,7 +117,14 @@ gate, combining only checks the project actually has. `/ci` owns Verify and CI s
   `http(s)://` URL, with `rel="noopener noreferrer"`.
 - Every page handles loading, empty, error (with `role="alert"` and retry), and
   not-found where applicable. Form controls have visible labels.
-- Plain scoped CSS; no UI library. The dashboard is read-only.
+- UI is Nuxt UI v4 components plus Tailwind utility classes; no other UI
+  library. Scoped `<style>` only where utilities can't express it.
+- `ui.fonts: false` (system fonts). No `UIcon`, no `icon` props, and override
+  components that render a default icon (for example `USelect`'s `trailing` and
+  `item` slots) with text, because there's no local icon collection and
+  `@nuxt/icon` would otherwise fetch from Iconify.
+- Status colours come only from `app/components/StatusBadge.vue`.
+- The dashboard is read-only.
 
 ## Code Quality
 

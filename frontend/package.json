@@ -9,6 +9,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@nuxt/ui": "4.13.1",
     "nuxt": "4.7.1",
     "vue": "^3.5.40",
     "vue-router": "^5.6.1"

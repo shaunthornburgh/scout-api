@@ -31,10 +31,18 @@
 **Suggested fix:** Either prefix the remaining paths with `backend/` as the spec says, or record in the spec that a section-level note was chosen instead. Current requirement lost: None.
 **Resolution:**
 
-### F-04 [P3] open - package-lock.json root engines still records the old Node range
+### F-05 [P2] open - @nuxt/icon server endpoint stays live and proxies any collection to Iconify
 
-**File:** frontend/package-lock.json:15
+**File:** frontend/nuxt.config.ts:5
 **Found:** 2026-12-03 by /audit (scope: current; lens: quality, security, performance, tests; independent review)
-**Why it matters:** `package.json` now declares `engines.node` as `^22.22.3 || ^24.15.0 || >=26.0.0`, but the lockfile's root package entry (`packages[""].engines`) still says `^20.19.0 || >=22.12.0`. The spec asks for a regenerated lockfile, and the engines field was evidently edited after the install. `npm ci` and the build still pass because npm doesn't validate the root engines against the lock, so there is no runtime effect, but the lock is out of sync with its manifest and the next `npm install` will rewrite it as unrelated churn (likely inside feature 14's diff).
-**Suggested fix:** Under Node 22 in `frontend/`, run `npx npm@11 install --package-lock-only` and commit the one-line lockfile change. Current requirement lost: None.
+**Why it matters:** `@nuxt/ui` installs `@nuxt/icon` with its defaults (`provider: 'server'`, `fallbackToApi: true`). The production build logs "Nuxt Icon server bundle mode is set to local", but with no local icon collection installed `collections` is empty in `.output/server/chunks/nitro/nitro.mjs:5945`. The unauthenticated route `/api/_nuxt_icon/:collection` is still registered (nitro.mjs:6009). For every collection name it fetches `https://api.iconify.design/<collection>.json?icons=...` from the dashboard server, and it caches each distinct `collection + icons` key for a week with SWR (nitro.mjs:5948-5993). No rendered component uses an icon, and the page HTML makes no Iconify request, so this checkpoint meets the spec's Done-when. But anyone who can reach the dashboard can make it send outbound requests to Iconify and fill its cache with keys they choose. The spec and the coding standards also say icons must not come from Iconify. The browser bundle also ships `fallbackToApi: true` with the Iconify endpoint, so a future accidental `icon` prop would fetch from Iconify directly. The dashboard is local-only today, so this has little impact now, but it has to be fixed before hosting.
+**Suggested fix:** In `nuxt.config.ts`, add `icon: { provider: 'none', fallbackToApi: false }`, rebuild, and confirm `/api/_nuxt_icon` is no longer in the Nitro route table. Current requirement lost: None. No icons are rendered, and the standards already forbid `UIcon` and `icon` props.
+**Resolution:**
+
+### F-06 [P3] open - main.css imports tailwindcss but package.json does not declare it
+
+**File:** frontend/app/assets/css/main.css:1
+**Found:** 2026-12-03 by /audit (scope: current; lens: quality, security, performance, tests; independent review)
+**Why it matters:** `main.css` imports `tailwindcss` directly, but `package.json` declares only `@nuxt/ui`. `tailwindcss@4.3.5` resolves only because npm hoists it as both a dependency and a peer of `@nuxt/ui` (`^4`). So the app relies on a transitive package that is not pinned. A later `@nuxt/ui` upgrade could change the Tailwind major version, or move it under a nested path, without any change to this project's manifest. Step 1 of the spec asked for any required peer such as `tailwindcss` to be added with an exact pin. npm installed the peer automatically without asking, so the builder was never prompted to add it.
+**Suggested fix:** Under Node 22 in `frontend/`, run `npx npm@11 install tailwindcss@4.3.5 --save-exact`. This adds one manifest line, and the lockfile should not change beyond the root entry. Current requirement lost: None.
 **Resolution:**
