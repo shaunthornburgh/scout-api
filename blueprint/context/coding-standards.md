@@ -8,9 +8,12 @@
 - Python 3.12. Use modern type syntax (`str | None`, `list[X]`); existing code
   mixes in `Optional[...]`, which is fine to leave but not to spread.
 - Async all the way: route handlers and DB access are `async def`.
-- Dependencies are pinned in `requirements.txt` (pip, no lockfile). Pin new ones.
+- Dependencies are pinned in `backend/requirements.txt` (pip, no lockfile). Pin new ones.
 
 ## Project Layout
+
+The API lives in `backend/`; every path in this section and in Testing below is
+relative to `backend/`. `docker-compose.yml` stays at the repo root.
 
 - `app/main.py` - FastAPI app, middleware, router registration, `/health`
 - `app/config.py` - one `Settings` (pydantic-settings) instance; read config only from here
@@ -47,7 +50,7 @@
 - SQLAlchemy 2.0 typed models (`Mapped[...]`, `mapped_column`) on the shared `Base`.
 - Sessions come from the `get_db` dependency; commit and `refresh` in the handler.
 - Timestamps: `created_at` / `updated_at` with `datetime.utcnow` defaults (naive UTC).
-- Every schema change ships an Alembic migration in `alembic/versions/`; never
+- Every schema change ships an Alembic migration in `backend/alembic/versions/`; never
   rely on `create_all`. Migrations run automatically at container start.
 - Seen listings are deduplicated by `url` (unique); upserts key on it.
 - Seed scripts must stay idempotent (match on natural keys, update in place).

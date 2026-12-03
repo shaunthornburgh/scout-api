@@ -16,7 +16,7 @@ services:
       retries: 10
 
   api:
-    build: .
+    build: ./backend
     ports:
       - "8000:8000"
     environment:
@@ -31,7 +31,7 @@ services:
         condition: service_healthy
     volumes:
       # Mount source for live reload during development
-      - .:/app
+      - ./backend:/app
     restart: unless-stopped
 
 volumes:

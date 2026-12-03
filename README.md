@@ -1,13 +1,15 @@
 # Scout API
 FastAPI + PostgreSQL backend for shared state across Grok scouts and analysts (seen listings, sources, outcodes).
 
+The API lives in `backend/`; the read-only candidates dashboard lives in `frontend/`.
+
 ## Quick start (local with Docker)
 
 The easiest way to run everything locally:
 
 ```bash
-# Optional: copy and edit .env if you want a custom API_KEY
-cp .env.example .env
+# Optional: copy and edit .env if you want a custom API_KEY (Compose reads the root .env)
+cp backend/.env.example .env
 
 # Build and start both the API and Postgres
 docker compose up --build
@@ -35,7 +37,7 @@ docker compose up --build
 
 ### Manual (without Docker for the API)
 1. `docker compose up -d db`
-2. Set `DATABASE_URL=postgresql+asyncpg://scout:scout@localhost:5432/scout` in `.env`
+2. `cd backend`, then set `DATABASE_URL=postgresql+asyncpg://scout:scout@localhost:5432/scout` in `backend/.env` (copy `backend/.env.example`)
 3. `pip install -r requirements.txt`
 4. `alembic upgrade head`
 5. `python -m scripts.seed_sources`

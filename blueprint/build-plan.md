@@ -17,3 +17,5 @@ the project grows, and do not renumber completed features.
 - [x] 9. **Candidates / deals API** - create candidate (UUID), list by status/type, write analysis, patch status so scouts → analysts → marketplace can flow automatically
 - [x] 10. **Test suite** - pytest setup with tests for URL upsert/dedupe, API-key auth, filters, and the new candidates endpoints
 - [x] 11. **Candidates dashboard** - Nuxt 3 frontend in `frontend/` directory: status counts overview, filterable candidates list, detail page with analysis. Calls the existing `/candidates` API.
+- [x] 12. **Restructure monorepo** - Move the existing FastAPI backend into a `backend/` directory. Update all paths: Dockerfile, entrypoint, docker-compose.yml, GitHub Actions, AGENTS.md, alembic, scripts, and any imports. Frontend stays in `frontend/`.
+- [ ] 13. **Dashboard styling** - Restyle the Nuxt candidates dashboard. Add Tailwind (or Nuxt UI). Improve the overview, list, and detail pages so they look like a proper internal tool instead of plain HTML.

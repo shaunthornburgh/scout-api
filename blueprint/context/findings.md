@@ -22,3 +22,11 @@
 **Why it matters:** `runtimeConfig.scoutApiBase` defaults to `''` (frontend/nuxt.config.ts:7). ofetch skips a falsy `baseURL`, and Nitro's server-side `$fetch` sends any path starting with `/` to its own handler (`localFetch` in nitropack/dist/runtime/internal/app.mjs:101-110). So when `frontend/.env` is missing or the variable is unset, `scoutGet(event, '/candidates')` requests the dashboard's own `/candidates` SSR page instead of failing. The list route then returns that HTML with a 200, so the page renders a string as rows and crashes on `row.listing`. The counts route never sees a page shorter than 1000 rows, so it loops over repeated self-renders, and each render calls the same routes again. The contract says upstream failures become a 502 `Scout API unavailable`. This only happens when the config is wrong, but it fails as a hang or crash rather than the documented error. Found by reading the code; not reproduced at runtime.
 **Suggested fix:** In `scoutGet`, call `failWith(502, UNAVAILABLE)` and log a "NUXT_SCOUT_API_BASE not set" message when `scoutApiBase` is empty or not an absolute `http(s)://` URL. Current requirement lost: None.
 **Resolution:**
+
+### F-03 [P3] open - coding-standards keeps root-relative backend paths behind a section note instead of prefixing them
+
+**File:** blueprint/context/coding-standards.md:15
+**Found:** 2026-12-03 by /audit (scope: current; lens: quality, security, performance, tests; independent review)
+**Why it matters:** Spec step 5 says to prefix the backend layout paths (`app/`, `scripts/`, `alembic/versions/`, `tests/`, `tests/conftest.py`, `requirements*.txt`) with `backend/`, and its Done-when is that `grep -n` finds no root-relative reference to a moved path. The checkpoint instead adds one note ("every path in this section and in Testing below is relative to `backend/`") and leaves lines 18-27 and 75-82 root-relative, while lines 11 and 53 were prefixed. The meaning is clear to a careful reader, but the literal Done-when grep still matches, and an agent reading only the Testing section (line 69 onward) can miss the note that sits 50 lines above it. Documentation only; no runtime effect.
+**Suggested fix:** Either prefix the remaining paths with `backend/` as the spec says, or record in the spec that a section-level note was chosen instead. Current requirement lost: None.
+**Resolution:**

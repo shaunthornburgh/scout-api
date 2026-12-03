@@ -84,18 +84,20 @@ explicit-only `autopilot` and `continuous`.
 
 ## Commands
 
-Python 3.12 / FastAPI. Dependencies via pip from `requirements.txt`.
+Python 3.12 / FastAPI, in `backend/`. Dependencies via pip from `backend/requirements.txt`.
+Docker commands run from the repo root; host-run commands run inside `backend/`.
 
 - Dev (full stack in Docker): `docker compose up --build` (http://localhost:8000, docs at `/docs`)
-- Dev (API on host): `docker compose up -d db`, then `uvicorn app.main:app --reload --port 8000`
-- Install: `pip install -r requirements.txt`
-- Migrate: `alembic upgrade head`
-- New migration: `alembic revision -m "<message>"` (file goes in `alembic/versions/`)
-- Seed sources: `python -m scripts.seed_sources`
-- Build image: `docker build -t scout-api .`
+- Dev (API on host): `docker compose up -d db`, then `cd backend && uvicorn app.main:app --reload --port 8000`
+  (reads `backend/.env`; copy `backend/.env.example`)
+- Install: `cd backend && pip install -r requirements.txt`
+- Migrate: `cd backend && alembic upgrade head`
+- New migration: `cd backend && alembic revision -m "<message>"` (file goes in `backend/alembic/versions/`)
+- Seed sources: `cd backend && python -m scripts.seed_sources`
+- Build image: `docker build -t scout-api backend`
 - Lint: none configured
 - Test: `docker compose run --rm -e PYTHONDONTWRITEBYTECODE=1 api sh -c "pip install -q -r requirements-dev.txt && pytest"`
-  (runs in the 3.12 container against a separate `scout_test` database; tests live in `tests/`)
+  (runs in the 3.12 container against a separate `scout_test` database; tests live in `backend/tests/`)
 
 Candidates dashboard (`frontend/`, Nuxt 3, Node `^20.19.0 || >=22.12.0`). Run these inside `frontend/`:
 
