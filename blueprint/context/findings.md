@@ -30,3 +30,11 @@
 **Why it matters:** Spec step 5 says to prefix the backend layout paths (`app/`, `scripts/`, `alembic/versions/`, `tests/`, `tests/conftest.py`, `requirements*.txt`) with `backend/`, and its Done-when is that `grep -n` finds no root-relative reference to a moved path. The checkpoint instead adds one note ("every path in this section and in Testing below is relative to `backend/`") and leaves lines 18-27 and 75-82 root-relative, while lines 11 and 53 were prefixed. The meaning is clear to a careful reader, but the literal Done-when grep still matches, and an agent reading only the Testing section (line 69 onward) can miss the note that sits 50 lines above it. Documentation only; no runtime effect.
 **Suggested fix:** Either prefix the remaining paths with `backend/` as the spec says, or record in the spec that a section-level note was chosen instead. Current requirement lost: None.
 **Resolution:**
+
+### F-04 [P3] open - package-lock.json root engines still records the old Node range
+
+**File:** frontend/package-lock.json:15
+**Found:** 2026-12-03 by /audit (scope: current; lens: quality, security, performance, tests; independent review)
+**Why it matters:** `package.json` now declares `engines.node` as `^22.22.3 || ^24.15.0 || >=26.0.0`, but the lockfile's root package entry (`packages[""].engines`) still says `^20.19.0 || >=22.12.0`. The spec asks for a regenerated lockfile, and the engines field was evidently edited after the install. `npm ci` and the build still pass because npm doesn't validate the root engines against the lock, so there is no runtime effect, but the lock is out of sync with its manifest and the next `npm install` will rewrite it as unrelated churn (likely inside feature 14's diff).
+**Suggested fix:** Under Node 22 in `frontend/`, run `npx npm@11 install --package-lock-only` and commit the one-line lockfile change. Current requirement lost: None.
+**Resolution:**

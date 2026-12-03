@@ -99,7 +99,8 @@ Docker commands run from the repo root; host-run commands run inside `backend/`.
 - Test: `docker compose run --rm -e PYTHONDONTWRITEBYTECODE=1 api sh -c "pip install -q -r requirements-dev.txt && pytest"`
   (runs in the 3.12 container against a separate `scout_test` database; tests live in `backend/tests/`)
 
-Candidates dashboard (`frontend/`, Nuxt 3, Node `^20.19.0 || >=22.12.0`). Run these inside `frontend/`:
+Candidates dashboard (`frontend/`, Nuxt 4, Node `^22.22.3 || ^24.15.0 || >=26.0.0`). Run these inside `frontend/`,
+under Node 22 (`fnm use`, which reads `frontend/.node-version`):
 
 - Frontend install: `npm ci`
 - Frontend dev: `npm run dev` (http://localhost:3000; needs the API running)

@@ -100,11 +100,12 @@ gate, combining only checks the project actually has. `/ci` owns Verify and CI s
 - Stack binding: pytest (with an async test client such as `httpx.AsyncClient`,
   already a dependency).
 
-## Frontend (`frontend/`, Nuxt 3)
+## Frontend (`frontend/`, Nuxt 4)
 
-- Layout: `pages/` for routes, `layouts/default.vue` for the shell,
-  `server/api/` for proxy routes, `server/utils/scoutApi.ts` for the one upstream
-  client, and `utils/candidate.ts` for shared types and formatters.
+- Layout (Nuxt 4 `app/` directory): `app/pages/` for routes, `app/layouts/default.vue`
+  for the shell, and `app/utils/candidate.ts` for shared types and formatters.
+  `server/api/` (proxy routes) and `server/utils/scoutApi.ts` (the one upstream
+  client) stay at the `frontend/` root. `~` resolves to `app/`.
 - The browser only calls this app's `/api/*` routes. Only server routes talk to
   the Scout API, through `scoutGet`, and only they hold `NUXT_SCOUT_API_KEY`.
   Never put the key or base URL in `runtimeConfig.public`.
