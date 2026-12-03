@@ -1,0 +1,11 @@
+# Only the API runtime belongs in the image.
+frontend/
+blueprint/
+.agents/
+.claude/
+.git/
+.github/
+tests/
+**/__pycache__/
+.env
+*.md

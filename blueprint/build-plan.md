@@ -16,4 +16,4 @@ the project grows, and do not renumber completed features.
 - [x] 8. **AWS deploy** - push-to-main deploy to ECS Express Mode via GitHub Actions
 - [x] 9. **Candidates / deals API** - create candidate (UUID), list by status/type, write analysis, patch status so scouts → analysts → marketplace can flow automatically
 - [x] 10. **Test suite** - pytest setup with tests for URL upsert/dedupe, API-key auth, filters, and the new candidates endpoints
-- [ ] 11. **Candidates dashboard** - Nuxt 3 frontend in `frontend/` directory: status counts overview, filterable candidates list, detail page with analysis. Calls the existing `/candidates` API.
+- [x] 11. **Candidates dashboard** - Nuxt 3 frontend in `frontend/` directory: status counts overview, filterable candidates list, detail page with analysis. Calls the existing `/candidates` API.

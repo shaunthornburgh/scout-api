@@ -97,6 +97,24 @@ gate, combining only checks the project actually has. `/ci` owns Verify and CI s
 - Stack binding: pytest (with an async test client such as `httpx.AsyncClient`,
   already a dependency).
 
+## Frontend (`frontend/`, Nuxt 3)
+
+- Layout: `pages/` for routes, `layouts/default.vue` for the shell,
+  `server/api/` for proxy routes, `server/utils/scoutApi.ts` for the one upstream
+  client, and `utils/candidate.ts` for shared types and formatters.
+- The browser only calls this app's `/api/*` routes. Only server routes talk to
+  the Scout API, through `scoutGet`, and only they hold `NUXT_SCOUT_API_KEY`.
+  Never put the key or base URL in `runtimeConfig.public`.
+- Server routes forward an explicit allow-list of query params, and validate path
+  params (candidate ids must be UUIDs) before building an upstream path.
+- Upstream failures other than the mapped 404 and 422 become 502 `Scout API unavailable`.
+  Log the route and status, never the key.
+- Render API data with `{{ }}` only. No `v-html`. Make a link only from an
+  `http(s)://` URL, with `rel="noopener noreferrer"`.
+- Every page handles loading, empty, error (with `role="alert"` and retry), and
+  not-found where applicable. Form controls have visible labels.
+- Plain scoped CSS; no UI library. The dashboard is read-only.
+
 ## Code Quality
 
 - No commented-out code
