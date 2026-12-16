@@ -8,5 +8,11 @@ class Settings(BaseSettings):
     api_key: str = "change-me"
     env: str = "development"
 
+    def model_post_init(self, __context):
+        if self.database_url.startswith("postgresql://"):
+            self.database_url = self.database_url.replace(
+                "postgresql://", "postgresql+asyncpg://", 1
+            )
+
 
 settings = Settings()
